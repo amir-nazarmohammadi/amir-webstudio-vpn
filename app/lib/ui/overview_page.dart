@@ -372,12 +372,19 @@ class _DesktopHome extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-              child: Center(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: _content(context, p),
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 680),
+                        child: _content(context, p),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -428,8 +435,7 @@ class _DesktopHome extends StatelessWidget {
     final warpBusy = on && !noNetwork && status.warpSearching;
     // A failure WARP's settings may help with.
     final aboutWarp =
-        warpWait ||
-        (failure == null && status.connectFailure == Failure.warp);
+        warpWait || (failure == null && status.connectFailure == Failure.warp);
     // A failure of the accounts': their page says what to do.
     final aboutAccounts = _accountFailures.contains(
       failure?.code ?? status.connectFailure,
@@ -801,14 +807,16 @@ class _ModeSwitch extends StatelessWidget {
     final onSelected = this.onSelected;
     Widget option(_Mode m) {
       final chosen = m.value == selected;
-      final color = chosen ? p.text : p.muted;
+      final color = chosen
+          ? (p.dark ? Midnight.bottom : Colors.white)
+          : p.muted;
       Widget child = InkWell(
         customBorder: const StadiumBorder(),
         onTap: onSelected == null
             ? null
             : chosen
-                ? (onTapSelected != null ? () => onTapSelected!(m.value) : null)
-                : () => onSelected(m.value),
+            ? (onTapSelected != null ? () => onTapSelected!(m.value) : null)
+            : () => onSelected(m.value),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
@@ -875,12 +883,8 @@ class _ModeSwitch extends StatelessWidget {
                           heightFactor: 1,
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: accent.withValues(alpha: 0.2),
-                              shape: StadiumBorder(
-                                side: BorderSide(
-                                  color: accent.withValues(alpha: 0.35),
-                                ),
-                              ),
+                              color: accent,
+                              shape: const StadiumBorder(),
                             ),
                           ),
                         ),
@@ -973,7 +977,16 @@ class _PlaceCard extends StatelessWidget {
         constraints: BoxConstraints(minHeight: _homeCardContent(compact)),
         child: Row(
           children: [
-            CountryFlag(code: place.flag, width: compact ? 34 : 44),
+            Container(
+              width: compact ? 46 : 60,
+              height: compact ? 46 : 60,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: p.dark ? 0.12 : 0.07),
+                borderRadius: BorderRadius.circular(compact ? 14 : 18),
+              ),
+              alignment: Alignment.center,
+              child: CountryFlag(code: place.flag, width: compact ? 30 : 38),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -1071,38 +1084,38 @@ class _HomePalette {
     bottom: Midnight.bottom,
     text: Colors.white,
     muted: Midnight.muted,
-    card: Color(0x10FFFFFF),
-    cardBorder: Color(0x14FFFFFF),
+    card: Color(0xE6112539),
+    cardBorder: Color(0xFF29435A),
     idle: Midnight.idle,
     connected: Midnight.connected,
     busy: Midnight.busy,
     error: Midnight.error,
-    second: Color(0xFF2EA8FF),
-    third: Color(0xFFB45CFF),
-    discOff: [Color(0xFF262E5A), Color(0xFF161C3C)],
-    discOffEdge: Color(0x1FFFFFFF),
+    second: Color(0xFF3899F7),
+    third: Color(0xFF34D4C7),
+    discOff: [Color(0xFF214569), Color(0xFF0D2036)],
+    discOffEdge: Color(0x805C93BA),
   );
 
   static const day = _HomePalette(
     dark: false,
-    top: Color(0xFFE9EEFF),
-    bottom: Color(0xFFF9FAFF),
-    text: Color(0xFF151A35),
-    muted: Color(0xFF646C92),
-    card: Color(0xD9FFFFFF),
-    cardBorder: Color(0x12202A66),
-    idle: Color(0xFF6A5CF0),
-    connected: Color(0xFF0DB37C),
-    busy: Color(0xFFF08C00),
-    error: Color(0xFFE5484D),
-    second: Color(0xFF38B6FF),
-    third: Color(0xFFFF7EB6),
-    discOff: [Colors.white, Color(0xFFF0F2FF)],
-    discOffEdge: Color(0x336A5CF0),
+    top: Color(0xFFEAF4FF),
+    bottom: Color(0xFFF6FAFD),
+    text: Color(0xFF112940),
+    muted: Color(0xFF4B657B),
+    card: Color(0xFCFFFFFF),
+    cardBorder: Color(0xFFD4E4F0),
+    idle: Color(0xFF1363B7),
+    connected: Color(0xFF00785F),
+    busy: Color(0xFFAA5B00),
+    error: Color(0xFFB43552),
+    second: Color(0xFF7AC4FA),
+    third: Color(0xFF6DE1D4),
+    discOff: [Colors.white, Color(0xFFE3F1FF)],
+    discOffEdge: Color(0x664F97CC),
   );
 }
 
-/// The phone's home: the switch in the middle over soft lights and wavy
+/// The phone's home: the switch centered between two fans of fine
 /// contour lines in the state's color, the state under it, then where the
 /// traffic goes and the data used. Light or dark with the app's theme; the
 /// email is on the accounts page.
@@ -1137,26 +1150,18 @@ class _PhoneHome extends StatelessWidget {
   }
 
   void _openBypassApps(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const BypassAppsPage(),
-      ),
-    ).then((_) => AndroidCore.loadRouting());
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const BypassAppsPage()))
+        .then((_) => AndroidCore.loadRouting());
   }
 
   Future<void> _openPortSettings(
     BuildContext context,
     CoreStatus status,
   ) async {
-    final port = await showPortDialog(
-      context,
-      taken: status.state.address,
-    );
+    final port = await showPortDialog(context, taken: status.state.address);
     if (port != null && context.mounted) {
-      await runShowingErrors(
-        context,
-        () => core.setProxyPort(port),
-      );
+      await runShowingErrors(context, () => core.setProxyPort(port));
     }
   }
 
@@ -1253,8 +1258,7 @@ class _PhoneHome extends StatelessWidget {
     final warpBusy = on && !noNetwork && status.warpSearching;
     // A failure WARP's settings may help with.
     final aboutWarp =
-        warpWait ||
-        (failure == null && status.connectFailure == Failure.warp);
+        warpWait || (failure == null && status.connectFailure == Failure.warp);
     // A failure of the accounts': their page says what to do.
     final aboutAccounts = _accountFailures.contains(
       failure?.code ?? status.connectFailure,
@@ -1304,23 +1308,16 @@ class _PhoneHome extends StatelessWidget {
           child: _Glow(color: p.third, size: 300, alpha: p.dark ? 0.10 : 0.12),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(side, top + 14, side, 20),
+          padding: EdgeInsets.fromLTRB(
+            side,
+            top + (short ? 8 : 14),
+            side,
+            short ? 10 : 20,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  const AppLogo(size: 28),
-                  const SizedBox(width: 8),
-                  Text(
-                    l.appTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: p.text,
-                    ),
-                  ),
-                ],
-              ),
+              const BrandHeader(),
               const Spacer(),
               SizedBox(height: short ? 4 : 16),
               Center(
@@ -1527,7 +1524,8 @@ class _PhoneHome extends StatelessWidget {
                         : routing == 'bypass'
                         ? 'all'
                         : routing;
-                    final port = portOf(proxy?.listen ?? '') ??
+                    final port =
+                        portOf(proxy?.listen ?? '') ??
                         portOf(status.state.address) ??
                         10810;
                     return Column(
@@ -1638,11 +1636,11 @@ class _PhoneHome extends StatelessWidget {
                                     const SizedBox(width: 6),
                                     Text(
                                       '${l.proxyPort}: $port',
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        color: p.text,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: p.text,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     const SizedBox(width: 6),
                                     Icon(
@@ -1687,17 +1685,19 @@ class _PhoneHome extends StatelessWidget {
                                       routing == 'bypass'
                                           ? l.bypassAppsCount(
                                               AndroidCore
-                                                  .selectedAppsCount.value,
+                                                  .selectedAppsCount
+                                                  .value,
                                             )
                                           : l.selectedAppsCount(
                                               AndroidCore
-                                                  .selectedAppsCount.value,
+                                                  .selectedAppsCount
+                                                  .value,
                                             ),
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        color: p.text,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: p.text,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     const SizedBox(width: 8),
                                     Icon(
@@ -1835,9 +1835,15 @@ class _PhoneHome extends StatelessWidget {
                   place: place,
                   accent: accent,
                   onTap: onOpenServers,
+                  compact: short,
                 ),
-                const SizedBox(height: 12),
-                _HomeData(status: status, palette: p, onTap: onOpenAccounts),
+                SizedBox(height: short ? 8 : 12),
+                _HomeData(
+                  status: status,
+                  palette: p,
+                  onTap: onOpenAccounts,
+                  compact: short,
+                ),
               ],
             ],
           ),
@@ -1895,21 +1901,21 @@ class _HomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       boxShadow: palette.dark
           ? null
           : [
               BoxShadow(
-                color: const Color(0xFF2A3375).withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+                color: const Color(0xFF153F62).withValues(alpha: 0.065),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
               ),
             ],
     ),
     child: Material(
       color: palette.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: palette.cardBorder),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1917,7 +1923,7 @@ class _HomeCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: compact
-              ? const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10)
+              ? const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14)
               : const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14),
           child: child,
         ),
@@ -1948,13 +1954,19 @@ class _HomeDelay extends StatelessWidget {
     // The core settles a figure taken during the apps' rush before it
     // reports one (proxy.settledResponseMS), so what arrives here is
     // already the figure that holds and is shown as it is.
-    final (text, color) = switch (test) {
+    final (text, tone) = switch (test) {
       null => (l.testConnection, palette.muted),
       final t when !t.ok => (l.testFailed, palette.error),
       final t => (
         l.milliseconds(t.responseMs),
         delayColor(t.responseMs, throughWarp: core.status?.warpActive ?? false),
       ),
+    };
+    final color = switch (tone) {
+      StatusColors.good => palette.connected,
+      StatusColors.busy => palette.busy,
+      StatusColors.bad => palette.error,
+      _ => tone,
     };
     final pill = Tooltip(
       message: '${l.realDelay} · ${l.testConnection}',
@@ -2029,7 +2041,7 @@ class _HomeDelay extends StatelessWidget {
 }
 
 /// The switch: an orb in the state's color with a glow and a thin ring,
-/// over wavy contour lines. It stays still: an endless animation redraws the
+/// over a stationary dial. It stays still: an endless animation redraws the
 /// window every frame, and kept a CPU core busy even with the window hidden
 /// in the tray.
 class _PowerOrb extends StatelessWidget {
@@ -2066,7 +2078,8 @@ class _PowerOrb extends StatelessWidget {
     final area = 250.0 * scale;
     final ring = 186.0 * scale;
     final disc = 148.0 * scale;
-    final reach = 70.0 * scale;
+    // Let the static lines reach both edges on a wide display.
+    final span = math.max(area, MediaQuery.sizeOf(context).width * 1.1);
     return Tooltip(
       message: tooltip,
       child: SizedBox.square(
@@ -2075,22 +2088,16 @@ class _PowerOrb extends StatelessWidget {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            // Contour lines reaching past the button's area. They stand
-            // still, also while connecting: turned, the layer cannot be
-            // reused, and its seven long paths were drawn again on every
-            // frame, which kept a laptop's GPU busy for as long as a
-            // connection took. The arc alone shows the wait.
             Positioned(
-              left: -reach,
-              top: -reach,
-              right: -reach,
-              bottom: -reach,
+              left: (area - span) / 2,
+              width: span,
+              height: area,
               child: IgnorePointer(
                 child: RepaintBoundary(
                   child: CustomPaint(
                     painter: _Contours(
                       color: accent,
-                      alpha: p.dark ? 0.16 : 0.22,
+                      alpha: p.dark ? 0.28 : 0.23,
                     ),
                   ),
                 ),
@@ -2103,7 +2110,7 @@ class _PowerOrb extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    accent.withValues(alpha: on ? 0.30 : 0.10),
+                    accent.withValues(alpha: on ? 0.32 : 0.19),
                     accent.withValues(alpha: 0),
                   ],
                 ),
@@ -2115,7 +2122,7 @@ class _PowerOrb extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: accent.withValues(alpha: on ? 0.55 : 0.28),
+                  color: accent.withValues(alpha: on ? 0.82 : 0.52),
                   width: 1.5,
                 ),
               ),
@@ -2125,7 +2132,9 @@ class _PowerOrb extends StatelessWidget {
             // something is still happening.
             if (busy || connecting) _ConnectingRing(size: ring, color: accent),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 400),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 320),
               width: disc,
               height: disc,
               decoration: BoxDecoration(
@@ -2134,7 +2143,14 @@ class _PowerOrb extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: on
-                      ? [Color.lerp(accent, Colors.white, 0.28)!, accent]
+                      ? [
+                          Color.lerp(
+                            accent,
+                            p.dark ? Colors.white : Colors.black,
+                            0.18,
+                          )!,
+                          accent,
+                        ]
                       : p.discOff,
                 ),
                 border: Border.all(
@@ -2147,10 +2163,10 @@ class _PowerOrb extends StatelessWidget {
                   BoxShadow(
                     color: on
                         ? accent.withValues(alpha: 0.5)
-                        : (p.dark ? Colors.black : const Color(0xFF2A3375))
+                        : (p.dark ? Colors.black : const Color(0xFF153F62))
                               .withValues(alpha: p.dark ? 0.45 : 0.14),
-                    blurRadius: on ? 36 : 26,
-                    offset: const Offset(0, 10),
+                    blurRadius: on ? 30 : 22,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -2163,8 +2179,10 @@ class _PowerOrb extends StatelessWidget {
                   onTap: busy ? null : onPressed,
                   child: Icon(
                     Icons.power_settings_new_rounded,
-                    size: 58 * scale,
-                    color: on ? Colors.white : (p.dark ? p.muted : p.idle),
+                    size: 64 * scale,
+                    color: on
+                        ? (p.dark ? Midnight.bottom : Colors.white)
+                        : p.idle,
                   ),
                 ),
               ),
@@ -2290,15 +2308,12 @@ class _ConnectingArc extends CustomPainter {
       old.color != color || old.still != still;
 }
 
-/// How many times the contour lines have been painted. Drawing them costs
-/// some 3,400 trigonometric calls, so they are painted once, in a layer of
-/// their own, and the arc's frames must not paint them again: the test
-/// watching this catches a missing [RepaintBoundary].
+/// Keep the dial on its own layer while the connecting arc moves.
 @visibleForTesting
 int debugContourPaints = 0;
 
-/// Wavy closed lines around the center, like the contours of a map, fading
-/// outwards.
+/// A dial with two fans of signal lines. Pure decoration, independent of
+/// network throughput. The traffic graph in the rail uses measured data.
 class _Contours extends CustomPainter {
   _Contours({required this.color, required this.alpha});
 
@@ -2308,30 +2323,61 @@ class _Contours extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     debugContourPaints++;
-    final center = size.center(Offset.zero);
-    final paint = Paint()
+    final unit = size.height / 250;
+    final extent = size.width / (2 * unit);
+    final ink = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    const lines = 7;
-    for (var i = 0; i < lines; i++) {
-      final base = 112.0 + i * 22;
-      final amp = 3.0 + i * 1.6;
-      final path = Path();
-      for (var k = 0; k <= 120; k++) {
-        final a = k / 120 * 2 * math.pi;
-        final r =
-            base +
-            amp * math.sin(3 * a + i * 0.8) +
-            amp * 0.5 * math.sin(5 * a - i * 0.5);
-        final point = center + Offset(math.cos(a) * r, math.sin(a) * r);
-        k == 0
-            ? path.moveTo(point.dx, point.dy)
-            : path.lineTo(point.dx, point.dy);
+      ..strokeCap = StrokeCap.round;
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(unit);
+
+    // Two opposing crests fade into the background at the screen edges.
+    for (final sign in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.scale(sign, sign);
+      final width = extent - 110;
+      final amplitude = (width / 200).clamp(0.55, 1.0);
+      ink.shader = LinearGradient(
+        colors: [
+          color.withValues(alpha: 0),
+          color.withValues(alpha: alpha),
+          color.withValues(alpha: alpha * 0.36),
+          color.withValues(alpha: 0),
+        ],
+        stops: const [0, 0.22, 0.72, 1],
+      ).createShader(Rect.fromLTWH(110, -125, width, 250));
+      ink.strokeWidth = 1.0;
+      for (var i = 0; i < 17; i++) {
+        final y = (i * 4.0 - 32) * amplitude;
+        final path = Path()
+          ..moveTo(110, y)
+          ..cubicTo(
+            110 + width * 0.3,
+            -135 * amplitude + y,
+            110 + width * 0.6,
+            100 * amplitude - y * 1.8,
+            extent,
+            y * 2 - 48 * amplitude,
+          );
+        canvas.drawPath(path, ink);
       }
-      path.close();
-      paint.color = color.withValues(alpha: alpha * (1 - i / lines));
-      canvas.drawPath(path, paint);
+      canvas.restore();
     }
+    ink.shader = null;
+    for (var i = 0; i < 72; i++) {
+      final major = i % 6 == 0;
+      final direction = Offset.fromDirection(i * math.pi / 36);
+      ink
+        ..color = color.withValues(alpha: major ? 0.79 : 0.30)
+        ..strokeWidth = major ? 2.4 : 1.35;
+      canvas.drawLine(direction * 102, direction * (major ? 113 : 107), ink);
+    }
+    ink
+      ..color = color.withValues(alpha: 0.16)
+      ..strokeWidth = 1;
+    canvas.drawCircle(Offset.zero, 120, ink);
+    canvas.restore();
   }
 
   @override

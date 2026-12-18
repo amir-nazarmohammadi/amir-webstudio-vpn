@@ -38,9 +38,46 @@ class AppLogo extends StatelessWidget {
   );
 }
 
+/// Keep the Latin wordmark together in right-to-left locales, with the
+/// logo at the leading edge of the surrounding navigation.
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({super.key, this.compact = false});
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = AppLocalizations.of(context).appTitle;
+    return Row(
+      children: [
+        AppLogo(size: compact ? 32 : 36),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FittedBox(
+            alignment: AlignmentDirectional.centerStart,
+            fit: BoxFit.scaleDown,
+            child: Text(
+              name,
+              semanticsLabel: name,
+              textDirection: TextDirection.ltr,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontFamily: 'Inter',
+                fontSize: compact ? 15 : 19,
+                height: 1.15,
+                letterSpacing: -0.45,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Status colors that read in both themes.
 /// Download and upload wherever traffic is shown: a cool teal and a warm
-/// olive, told apart at a glance and quiet beside the app's violet.
+/// olive, told apart at a glance and quiet beside the app's blues.
 /// Cloudflare WARP's orange, for what WARP does.
 const warpOrange = Color(0xFFF38020);
 
@@ -179,13 +216,13 @@ String locationName(AppLocalizations l, String code, String name) =>
 
 /// The phone home's colors: a deep navy night and the state's light.
 abstract final class Midnight {
-  static const top = Color(0xFF141B3D);
-  static const bottom = Color(0xFF070A18);
-  static const connected = Color(0xFF10D9A0);
-  static const busy = Color(0xFFFFB547);
-  static const error = Color(0xFFFF5C7A);
-  static const idle = Color(0xFF7C83FF);
-  static const muted = Color(0xFF9AA3C7);
+  static const top = Color(0xFF102A44);
+  static const bottom = Color(0xFF081422);
+  static const connected = Color(0xFF53EBC8);
+  static const busy = Color(0xFFFFC16D);
+  static const error = Color(0xFFFF8294);
+  static const idle = Color(0xFF78BBFF);
+  static const muted = Color(0xFFABC1D8);
 }
 
 /// A dark theme for the phone's home and its navigation bar, with the
@@ -200,8 +237,9 @@ ThemeData midnightTheme(ThemeData base) {
         surfaceContainer: Midnight.bottom,
         onSurface: Colors.white,
         onSurfaceVariant: Midnight.muted,
-        secondaryContainer: Colors.white.withValues(alpha: 0.10),
-        onSecondaryContainer: Colors.white,
+        primary: Midnight.idle,
+        secondaryContainer: const Color(0xFF173C50),
+        onSecondaryContainer: Midnight.connected,
       );
   return ThemeData(
     colorScheme: scheme,
@@ -618,7 +656,11 @@ class PageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OwnTopBar.of(context)
       ? const SizedBox.shrink()
-      : Text(text, style: Theme.of(context).textTheme.headlineSmall);
+      : Text(
+          text,
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        );
 }
 
 /// A titled card section.
@@ -652,10 +694,21 @@ class Panel extends StatelessWidget {
               Row(
                 children: [
                   if (icon != null) ...[
-                    Icon(
-                      icon,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.10,
+                        ),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
+                          icon,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
                   ],
@@ -663,8 +716,8 @@ class Panel extends StatelessWidget {
                     child: Text(
                       title!,
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        letterSpacing: 0.4,
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

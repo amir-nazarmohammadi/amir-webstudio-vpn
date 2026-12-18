@@ -25,32 +25,81 @@ import 'welcome_page.dart';
 import 'widgets.dart';
 
 ThemeData _theme(Brightness brightness, Locale locale) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF5B5BD6),
-    brightness: brightness,
-  );
   final dark = brightness == Brightness.dark;
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1E72C9),
+        brightness: brightness,
+      ).copyWith(
+        primary: dark ? Midnight.idle : const Color(0xFF115CB0),
+        onPrimary: dark ? Midnight.bottom : Colors.white,
+        secondaryContainer: dark
+            ? const Color(0xFF173C50)
+            : const Color(0xFFDBF1FA),
+        onSecondaryContainer: dark
+            ? Midnight.connected
+            : const Color(0xFF005D73),
+        surface: dark ? const Color(0xFF0F2032) : Colors.white,
+        onSurface: dark ? const Color(0xFFEAF5FF) : const Color(0xFF10263B),
+        onSurfaceVariant: dark ? Midnight.muted : const Color(0xFF486078),
+        outlineVariant: dark
+            ? const Color(0xFF294157)
+            : const Color(0xFFD9E5EE),
+      );
   // Bundled Inter for English, Vazirmatn for Persian and Arabic, and the
   // platform's typography for the remaining languages.
   final font = languageFont(locale.languageCode);
   final theme = ThemeData(
     colorScheme: scheme,
     fontFamily: font,
-    scaffoldBackgroundColor: dark
-        ? const Color(0xFF111218)
-        : const Color(0xFFF5F5FA),
+    scaffoldBackgroundColor: dark ? Midnight.bottom : const Color(0xFFF2F7FB),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: dark ? const Color(0xFF1A1B23) : Colors.white,
+      color: scheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
   );
   return theme.copyWith(
+    dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: scheme.primary.withValues(alpha: dark ? 0.065 : 0.035),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: scheme.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 70,
+      elevation: 0,
+      backgroundColor: scheme.surface,
+      indicatorColor: scheme.secondaryContainer,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final active = states.contains(WidgetState.selected);
+        return theme.textTheme.labelMedium?.copyWith(
+          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          color: active ? scheme.onSurface : scheme.onSurfaceVariant,
+        );
+      }),
+    ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: dark ? const Color(0xFF15161D) : const Color(0xFFECECF4),
+      backgroundColor: dark ? const Color(0xFF0B192B) : Colors.white,
+      indicatorColor: scheme.secondaryContainer,
+      indicatorShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       // NavigationRail replaces DefaultTextStyle, so retain the resolved
       // platform font instead of letting a null family choose a fallback.
       selectedLabelTextStyle: theme.textTheme.labelLarge!.copyWith(
@@ -328,19 +377,12 @@ class _ShellState extends State<Shell> {
                 onDestinationSelected: select,
                 // Icons with their names beside them.
                 extended: true,
-                minExtendedWidth: 190,
+                minExtendedWidth: 206,
                 leading: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                  child: Row(
-                    children: [
-                      const AppLogo(size: 34),
-                      const SizedBox(width: 10),
-                      Text(
-                        l.appTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+                  child: const SizedBox(
+                    width: 182,
+                    child: BrandHeader(compact: true),
                   ),
                 ),
                 destinations: [
@@ -434,19 +476,28 @@ class _TrafficPanelState extends State<_TrafficPanel> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       child: Container(
-        width: 166,
+        width: 182,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(
-            alpha: 0.5,
-          ),
-          borderRadius: BorderRadius.circular(14),
+          color: theme.colorScheme.primary.withValues(alpha: 0.055),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.liveTraffic, style: title),
+            Row(
+              children: [
+                Icon(
+                  Icons.insights_rounded,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(child: Text(l.liveTraffic, style: title)),
+              ],
+            ),
             const SizedBox(height: 8),
             SizedBox(
               height: 32,
