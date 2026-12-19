@@ -519,6 +519,29 @@ void main() {
   setUp(forgetWarpTest);
 
   _connectingRingTests();
+  testWidgets('the product name fits a narrow Persian home and desktop rail', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final core = CoreController(
+      () async => FakeApi(),
+      pollInterval: const Duration(hours: 1),
+    );
+    final settings = AppSettings()..language = 'fa';
+    await tester.pumpWidget(VpnApp(core: core, settings: settings));
+    core.start();
+    for (final size in [const Size(320, 568), const Size(1000, 680)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(find.text('amir webstudio vpn'), findsOneWidget);
+      expect(find.byType(AppLogo), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    core.dispose();
+  });
   testWidgets('shows the state, turns the VPN off, lists accounts', (
     tester,
   ) async {
@@ -4707,7 +4730,7 @@ void main() {
       // The reason macOS' prompt shows, in the app's language.
       expect(
         service.prompt,
-        'Arman VPN wants to install the service for TUN mode.',
+        'amir webstudio vpn wants to install the service for TUN mode.',
       );
       expect(api.mode, 'tun');
       api.tun = {'state': 'on', 'installed': true};
@@ -4780,7 +4803,7 @@ void main() {
       expect(service.removals, 1);
       expect(
         service.prompt,
-        'Arman VPN wants to remove the service for TUN mode.',
+        'amir webstudio vpn wants to remove the service for TUN mode.',
       );
       expect(find.text('The TUN service was removed.'), findsOneWidget);
       expect(api.tun?['installed'], isFalse);
@@ -5059,7 +5082,7 @@ void main() {
           'The TUN service is newer than this app. Update the app to use TUN mode.',
           null,
         ),
-        ('busy', 'Another copy of Arman VPN is using TUN mode.', null),
+        ('busy', 'Another copy of amir webstudio vpn is using TUN mode.', null),
         (
           'no_driver',
           "The system's TUN driver isn't available. Restart the computer and try again.",
