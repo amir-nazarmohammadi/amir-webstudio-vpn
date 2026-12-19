@@ -11,7 +11,9 @@
 
 A visual fork of [Arman VPN](https://github.com/armanlife/arman-vpn-client) for Android, Windows, macOS and Linux. The new connection screen, menus, light and dark themes, and icons use the original VPN connection and routing logic. This independent project has no affiliation with Mozilla.
 
-**Source distribution.** This fork keeps the original installation identifiers and update feed. Side-by-side installation may be unavailable. An upstream update can restore the original interface. Download links in the upstream guide below deliver Arman VPN.
+<p align="center"><strong><a href="https://github.com/amir-nazarmohammadi/amir-webstudio-vpn/releases">Download amir webstudio vpn for Android, Windows, macOS and Linux</a></strong></p>
+
+The original app identifiers are unchanged. The Android signing certificate differs, so the APK cannot update an existing Arman VPN installation. Back up your data before switching. Use the releases above for manual updates. The download links in the original guide below deliver Arman VPN.
 
 <p align="center"><img src="docs/screenshots/amir-desktop.png" width="840" alt="Desktop · فارسی"></p>
 <p align="center">
