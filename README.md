@@ -5,9 +5,24 @@
 </div>
 <br>
 
-<p align="center"><img src="docs/images/logo.png" width="128" alt="Arman VPN"></p>
+<p align="center"><img src="docs/images/logo.png" width="92" alt="amir webstudio vpn"></p>
 
-<h1 align="center">Arman VPN</h1>
+<h1 align="center">amir webstudio vpn</h1>
+
+A visual fork of [Arman VPN](https://github.com/armanlife/arman-vpn-client) for Android, Windows, macOS and Linux. The new connection screen, menus, light and dark themes, and icons use the original VPN connection and routing logic. This independent project has no affiliation with Mozilla.
+
+**Source distribution.** This fork keeps the original installation identifiers and update feed. Side-by-side installation may be unavailable. An upstream update can restore the original interface. Download links in the upstream guide below deliver Arman VPN.
+
+<p align="center"><img src="docs/screenshots/amir-desktop.png" width="840" alt="Desktop · فارسی"></p>
+<p align="center">
+  <img src="docs/screenshots/amir-phone.png" width="240" alt="Mobile · فارسی">
+  <img src="docs/screenshots/amir-mobile.png" width="240" alt="Mobile · English">
+  <img src="docs/screenshots/amir-welcome.png" width="245" alt="Welcome · فارسی">
+</p>
+<p align="center"><em>Flutter previews with simulated connection data</em></p>
+
+<details>
+<summary>Original Arman VPN documentation and upstream downloads</summary>
 
 <p align="center"><b>Unofficial project.</b> Arman VPN is an independent project. It is not made, owned, sponsored, or endorsed by Mozilla, and is not affiliated with Mozilla in any way. See the <a href="#disclaimer">disclaimer</a>.</p>
 
@@ -200,3 +215,5 @@ Thanks also to everyone who has contributed to this project, by reporting a prob
 This app is an independent, unofficial client, made and maintained by its own developer. It is not a Mozilla product: Mozilla did not make it, does not own, sponsor, or endorse it, and has no part in its development or support. Questions and problems about the app belong in this repository, not with Mozilla.
 
 You sign in with your own Mozilla account. The account's terms, data limit, and availability are set by Mozilla. Your password and sign-in tokens stay on your device.
+
+</details>
