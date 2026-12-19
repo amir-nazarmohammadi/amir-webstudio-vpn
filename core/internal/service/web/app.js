@@ -1,6 +1,6 @@
 "use strict";
 
-// Arman VPN dashboard. All server data is rendered with textContent; no
+// amir webstudio vpn dashboard. All server data is rendered with textContent; no
 // response value is ever interpreted as HTML.
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -381,7 +381,7 @@ function showView(name) {
   $("#page-title").textContent = title;
   $("#page-sub").textContent = sub;
   $("#page-sub").hidden = !sub;
-  document.title = `${title} · Arman VPN`;
+  document.title = `${title} · amir webstudio vpn`;
   if (name === "settings") loadSettings().catch(reportError);
   if (name === "accounts") loadAccounts().catch(reportError);
   if (name === "locations") loadLocations().catch(reportError);
@@ -484,7 +484,7 @@ function renderStatus() {
   const phase = s.state.phase;
   const label = PHASE_LABELS[phase] || phase;
 
-  $("#version-tag").textContent = s.version ? `Arman VPN ${s.version}` : "";
+  $("#version-tag").textContent = s.version ? `amir webstudio vpn ${s.version}` : "";
   const pill = $("#state-pill");
   const asleep = phase === "running" && s.proxy && s.proxy.sleeping_since;
   // A sleeping proxy has its own look everywhere: it is not connected.
@@ -1328,7 +1328,7 @@ function renderSignIn(view) {
       // browser sign-in, moved over by its data folder.
       if (view.error_code === "blocked") {
         message.replaceChildren(
-          el("span", { text: "Tip: sign in with the browser in the Arman VPN app, then copy that device's data folder to this machine." }),
+          el("span", { text: "Tip: sign in with the browser in the amir webstudio vpn app, then copy that device's data folder to this machine." }),
           el("a", {
             class: "btn primary",
             style: "margin-top:10px; width:fit-content",
