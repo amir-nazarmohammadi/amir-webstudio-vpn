@@ -117,9 +117,9 @@ COPYFILE_DISABLE=1 tar --no-mac-metadata -czf "$archive" -C "$stage" "Arman VPN.
 
 dmg="$stage/dmg"
 mkdir "$dmg"
-mv "$app" "$dmg/"
+mv "$app" "$dmg/amir webstudio vpn.app"
 ln -s /Applications "$dmg/Applications"
 out="$root/dist/Arman-VPN-$version-macOS.dmg"
 rm -f "$out"
-hdiutil create -volname "Arman VPN" -srcfolder "$dmg" -ov -format UDZO "$out" >/dev/null
+hdiutil create -volname "amir webstudio vpn" -srcfolder "$dmg" -ov -format UDZO "$out" >/dev/null
 echo "Built $out ($(du -h "$out" | cut -f1)) and $archive ($(du -h "$archive" | cut -f1))"

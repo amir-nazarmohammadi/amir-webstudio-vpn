@@ -47,7 +47,7 @@ rm -f "$work/arman-vpn/firefox-vpn" "$work/arman-vpn/core/firefox-vpn-core"
 cat >"$work/com.arman.firefoxvpn.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Arman VPN
+Name=amir webstudio vpn
 Comment=Free VPN through Mozilla's servers
 Exec=/opt/arman-vpn/arman-vpn
 Icon=arman-vpn
@@ -93,7 +93,7 @@ version: $version
 section: net
 priority: optional
 maintainer: Arman VPN <33343170+armanlife@users.noreply.github.com>
-vendor: Arman VPN
+vendor: Amir Webstudio
 homepage: https://github.com/armanlife/arman-vpn-client
 license: GPL-3.0-only
 description: |-
