@@ -5,9 +5,24 @@
 </div>
 <br>
 
-<p align="center"><img src="../images/logo.png" width="128" alt="Arman VPN"></p>
+<p align="center"><img src="../images/logo.png" width="92" alt="amir webstudio vpn"></p>
 
-<h1 align="center">Arman VPN</h1>
+<h1 align="center">amir webstudio vpn</h1>
+
+<p dir="rtl">این فورک مستقل بر پایهٔ <a href="https://github.com/armanlife/arman-vpn-client">Arman VPN</a> ساخته شده است. تغییرات شامل طراحی صفحهٔ اتصال، منوها، تم روشن و تیره، نام و آیکون‌های برنامه است. منطق اتصال و مسیریابی همان نسخهٔ اصلی است. این پروژه وابسته به موزیلا نیست.</p>
+
+<p dir="rtl"><b>نسخهٔ سورس</b> · شناسه‌های نصب و منبع به‌روزرسانی همان نسخهٔ اصلی هستند. نصب کنار نسخهٔ اصلی ممکن است امکان‌پذیر نباشد و به‌روزرسانی می‌تواند ظاهر قبلی را برگرداند. لینک‌های دانلود در راهنمای اصلی مربوط به Arman VPN هستند.</p>
+
+<p align="center"><img src="../screenshots/amir-desktop.png" width="840" alt="Desktop · فارسی"></p>
+<p align="center">
+  <img src="../screenshots/amir-phone.png" width="240" alt="Mobile · فارسی">
+  <img src="../screenshots/amir-mobile.png" width="240" alt="Mobile · English">
+  <img src="../screenshots/amir-welcome.png" width="245" alt="Welcome · فارسی">
+</p>
+<p align="center"><em>پیش‌نمایش رابط کاربری با داده‌های آزمایشی</em></p>
+
+<details>
+<summary>راهنمای اصلی Arman VPN و لینک‌های دانلود نسخهٔ اصلی</summary>
 
 <p align="center" dir="rtl"><b>پروژه غیررسمی.</b> &rlm;Arman VPN یک پروژه مستقل است. موزیلا آن را نساخته، مالک آن نیست، از آن حمایت نمی‌کند، آن را تایید نکرده و هیچ ارتباطی با آن ندارد. <a href="#سلب-مسئولیت">سلب مسئولیت</a> را ببینید.</p>
 
@@ -160,3 +175,5 @@ $ sudo arman-vpn
 شما با اکانت موزیلای خودتان وارد می‌شوید. شرایط، سهمیه و دسترسی اکانت را موزیلا تعیین می‌کند. رمز و اطلاعات ورود شما فقط روی دستگاه خودتان می‌ماند.
 
 </div>
+
+</details>
