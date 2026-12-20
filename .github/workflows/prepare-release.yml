@@ -1,0 +1,112 @@
+name: Prepare release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful manual Build run ID from main
+        required: true
+        type: string
+
+# Desktop assets only. Sign the Android APKs offline, then add them to the
+# draft in Releases before publishing. Never distribute Build's debug key APKs.
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.repository == 'amir-nazarmohammadi/amir-webstudio-vpn'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUN_ID: ${{ inputs.build_run }}
+    steps:
+      - name: Verify the build and identify its exact source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .head_repository.full_name == $repo and
+            .path == ".github/workflows/build.yml" and .head_branch == "main" and
+            .event == "workflow_dispatch" and .conclusion == "success" and
+            (.head_sha | test("^[a-f0-9]{40}$"))' run.json
+          rev=$(jq -r .head_sha run.json)
+          v=$(gh api "repos/$GITHUB_REPOSITORY/contents/app/pubspec.yaml?ref=$rev" --jq .content |
+              base64 --decode | sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?$/\1/p')
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "REV=$rev" >> "$GITHUB_ENV"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "TAG=amir-v$v" >> "$GITHUB_ENV"
+      - name: Download the platform archives from that run
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          pattern: '@(windows|macos|linux|linux-desktop-amd64|linux-desktop-arm64)'
+          path: builds
+      - name: Check packages and generate checksums
+        run: |
+          set -euo pipefail
+          mkdir assets
+          copy_asset() {
+            local src="builds/$1/$2" dst="assets/Amir-Webstudio-VPN-$3"
+            test -s "$src" && test -f "$src" && test ! -L "$src" || exit 1
+            cp "$src" "$dst"
+          }
+          for suffix in Windows-Setup-x64.exe Windows-x64.zip; do
+            copy_asset windows "Arman-VPN-$suffix" "$suffix"
+          done
+          copy_asset macos Arman-VPN-macOS.dmg macOS.dmg
+          for arch in amd64 arm64; do
+            image_arch=x86_64
+            if [[ "$arch" == arm64 ]]; then image_arch=aarch64; fi
+            for suffix in "$arch.tar.gz" "$arch.deb" "$image_arch.AppImage" "$image_arch.rpm"; do
+              copy_asset "linux-desktop-$arch" "Arman-VPN-Linux-$suffix" "Linux-$suffix"
+            done
+          done
+          for arch in amd64 arm64 armv7; do
+            copy_asset linux "arman-vpn-core-linux-$arch.tar.gz" "Core-linux-$arch.tar.gz"
+          done
+          cd assets
+          unzip -tq *Windows-x64.zip
+          for f in *.tar.gz; do tar -tzf "$f" >/dev/null; done
+          for f in *.deb; do dpkg-deb --info "$f" >/dev/null; done
+          test "$(head -c 2 *Setup-x64.exe)" = MZ
+          test "$(tail -c 512 *macOS.dmg | head -c 4)" = koly
+          sha256sum Amir-* > Desktop-SHA256SUMS.txt
+          sha256sum --check Desktop-SHA256SUMS.txt
+      - name: Create a draft for review without replacing any published files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Amir-Webstudio-VPN"
+          cat > notes.md <<EOF
+          ## دانلود amir webstudio vpn
+
+          | سیستم‌عامل | فایل مناسب |
+          | --- | --- |
+          | Android | [همه دستگاه‌ها]($base-Android-universal.apk) · [ARM64]($base-Android-arm64-v8a.apk) · [ARMv7]($base-Android-armeabi-v7a.apk) · [x86_64]($base-Android-x86_64.apk) |
+          | Windows x64 | [نصب‌کننده]($base-Windows-Setup-x64.exe) · [نسخه قابل‌حمل]($base-Windows-x64.zip) |
+          | macOS · Apple Silicon / Intel | [DMG]($base-macOS.dmg) |
+          | Linux x64 | [AppImage]($base-Linux-x86_64.AppImage) · [DEB]($base-Linux-amd64.deb) · [RPM]($base-Linux-x86_64.rpm) · [tar.gz]($base-Linux-amd64.tar.gz) |
+          | Linux ARM64 | [AppImage]($base-Linux-aarch64.AppImage) · [DEB]($base-Linux-arm64.deb) · [RPM]($base-Linux-aarch64.rpm) · [tar.gz]($base-Linux-arm64.tar.gz) |
+
+          این نسخه بر پایه [Arman VPN](https://github.com/armanlife/arman-vpn-client) با رابط کاربری و آیکون جدید ساخته شده است. شناسه‌های نصب اصلی حفظ شده‌اند. امضای اندروید متفاوت است و امکان نصب مستقیم روی نسخه اصلی وجود ندارد. پیش از تغییر نسخه از اطلاعات لازم نسخه پشتیبان بگیرید.
+
+          فایل‌های ویندوز امضای ناشر ندارند. برنامه مک با امضای محلی ساخته شده و تایید رسمی اپل ندارد. برای به‌روزرسانی دسکتاپ از همین صفحه استفاده کنید. نسخه iOS در این پروژه موجود نیست.
+
+          Windows packages have no Authenticode signature. The macOS app is ad hoc signed and has no Apple notarization. Desktop updates are manual. Linux Core archives contain the command-line service only. This source tree has no iOS target.
+
+          [Build log](https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) · [Source](https://github.com/$GITHUB_REPOSITORY/tree/$REV)
+          EOF
+          gh release create "$TAG" assets/* --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$REV" --title "amir webstudio vpn $VERSION" --notes-file notes.md
