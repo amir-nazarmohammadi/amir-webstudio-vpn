@@ -1,0 +1,99 @@
+name: Attach signed Android builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful Build run ID used for this draft
+        type: string
+        required: true
+      patch_sha:
+        description: SHA-256 of the public Android-offline.patch attached to the draft
+        type: string
+        required: true
+
+# APKs are signed offline. Only public binary differences are transferred.
+# The build must match the draft commit. Never publish or replace a release.
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main' && github.repository == 'amir-nazarmohammadi/amir-webstudio-vpn'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RUN_ID: ${{ inputs.build_run }}
+      PATCH_SHA: ${{ inputs.patch_sha }}
+      CERT_SHA: da5260c36be8c059b64d93652ca51baf892349cba3a274576eab70051ab77f90
+    steps:
+      - name: Locate the matching unpublished draft and verify the transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$PATCH_SHA" =~ ^[0-9a-f]{64}$ ]]
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/actions/runs/$RUN_ID" > run.json
+          rev=$(jq -er --arg repo "$GITHUB_REPOSITORY" 'select(
+            .head_repository.full_name == $repo and .path == ".github/workflows/build.yml" and
+            .head_branch == "main" and .event == "workflow_dispatch" and .conclusion == "success"
+          ) | .head_sha' run.json)
+          gh api "$api/releases?per_page=100" > releases.json
+          jq -e --arg rev "$rev" '[.[] | select(.draft and .target_commitish == $rev and
+            (.tag_name | startswith("amir-v")))] | select(length == 1) | .[0]' releases.json > draft.json
+          id=$(jq -er .id draft.json)
+          patch=$(jq -er '.assets[] | select(.name == "Android-offline.patch" and .size < 1000000) | .id' draft.json)
+          gh api -H 'Accept: application/octet-stream' "$api/releases/assets/$patch" > Android-offline.patch
+          echo "$PATCH_SHA  Android-offline.patch" | sha256sum --check
+          echo "DRAFT_ID=$id" >> "$GITHUB_ENV"
+          echo "PATCH_ID=$patch" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: android
+          path: packages
+      - name: Reassemble and verify the four offline-signed packages
+        run: |
+          set -euo pipefail
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          test -x "$signer"
+          mkdir assets
+          (cd packages && git apply --binary --include='Arman-VPN-Android-*.apk' ../Android-offline.patch)
+          for abi in arm64-v8a armeabi-v7a universal x86_64; do
+            src="packages/Arman-VPN-Android-$abi.apk"
+            test -f "$src" && test ! -L "$src" || exit 1
+            "$signer" verify --print-certs "$src" > cert.txt
+            grep -Fi "certificate SHA-256 digest: $CERT_SHA" cert.txt
+            cp "$src" "assets/Amir-Webstudio-VPN-Android-$abi.apk"
+          done
+          cd assets
+          sha256sum *.apk | tee Android-SHA256SUMS.txt
+      - name: Attach verified files to the draft and remove only the temporary patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/releases"
+          for file in assets/*; do
+            name=$(basename "$file")
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            gh api "$api/$DRAFT_ID" > current.json
+            jq -e '.draft == true' current.json
+            if jq -e --arg name "$name" '.assets[] | select(.name == $name)' current.json >/dev/null; then
+              jq -e --arg name "$name" --arg digest "$digest" '.assets[] | select(.name == $name) | .digest == $digest' current.json
+              continue
+            fi
+            gh api -H 'Content-Type: application/octet-stream' --input "$file" \
+              "https://uploads.github.com/$api/$DRAFT_ID/assets?name=$name" > response.json
+            jq -e --arg digest "$digest" '.state == "uploaded" and .digest == $digest' response.json
+          done
+          gh api "$api/$DRAFT_ID" | jq -e --argjson id "$PATCH_ID" '
+            .draft and any(.assets[]; .id == $id and .name == "Android-offline.patch")'
+          gh api -X DELETE "$api/assets/$PATCH_ID"
